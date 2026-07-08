@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <script src="https://meet.jit.si/external_api.js"></script>
     <script src="sync.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,7 +21,8 @@
 
         .topbar {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 15px; background: #1a1a2e; color: #fff; flex-shrink: 0;
+            padding: 8px 15px; background: #1a1a2e; color: #fff; flex-shrink: 0;
+            min-height: 50px;
         }
         .topbar .left { display: flex; align-items: center; gap: 10px; }
         .back-btn {
@@ -32,16 +32,16 @@
             color: #fff; text-decoration: none; transition: all 0.3s;
         }
         .back-btn:hover { background: rgba(255,255,255,0.25); }
-        .room-title { font-size: 16px; font-weight: 700; }
-        .viewer-count { font-size: 12px; color: #aaa; }
+        .room-title { font-size: 15px; font-weight: 700; }
+        .viewer-count { font-size: 11px; color: #aaa; }
 
         .main-area { flex: 1; display: flex; overflow: hidden; }
         
-        .video-area { flex: 1; background: #000; position: relative; }
-        #jitsiContainer { width: 100%; height: 100%; }
+        .video-area { flex: 1; position: relative; }
+        .video-area iframe { width: 100%; height: 100%; border: none; }
 
         .chat-sidebar {
-            width: 320px; background: #fff; display: flex; flex-direction: column;
+            width: 300px; background: #fff; display: flex; flex-direction: column;
             border-right: 1px solid #e0e0e0; flex-shrink: 0;
         }
         body.dark-mode .chat-sidebar { background: #1a1a1a; border-color: #2a2a2a; }
@@ -57,38 +57,38 @@
 
         .chat-messages {
             flex: 1; overflow-y: auto; padding: 12px;
-            display: flex; flex-direction: column; gap: 8px;
+            display: flex; flex-direction: column; gap: 6px;
         }
         .chat-msg {
-            display: flex; gap: 8px;
+            display: flex; gap: 6px;
         }
         .chat-msg-avatar {
-            width: 30px; height: 30px; border-radius: 50%;
+            width: 28px; height: 28px; border-radius: 50%;
             background: #e7f1f4; display: flex; align-items: center;
-            justify-content: center; font-weight: 700; font-size: 12px;
+            justify-content: center; font-weight: 700; font-size: 11px;
             color: #12414f; flex-shrink: 0;
         }
         .chat-msg-content {
-            background: #f0f2f5; padding: 8px 12px; border-radius: 12px;
-            font-size: 13px; max-width: 85%;
+            background: #f0f2f5; padding: 6px 10px; border-radius: 10px;
+            font-size: 12px; max-width: 85%;
         }
         body.dark-mode .chat-msg-content { background: #2a2a2a; color: #e0e0e0; }
-        .chat-msg-sender { font-size: 10px; font-weight: 700; color: #12414f; margin-bottom: 2px; }
+        .chat-msg-sender { font-size: 10px; font-weight: 700; color: #12414f; margin-bottom: 1px; }
         body.dark-mode .chat-msg-sender { color: #4dd0e1; }
 
         .chat-input {
-            display: flex; gap: 8px; padding: 10px 12px;
+            display: flex; gap: 6px; padding: 8px 10px;
             border-top: 1px solid #e0e0e0;
         }
         body.dark-mode .chat-input { border-color: #2a2a2a; }
         .chat-input input {
-            flex: 1; padding: 10px 14px; border: 1.5px solid #e0e0e0;
-            border-radius: 20px; font-family: inherit; font-size: 13px;
+            flex: 1; padding: 8px 12px; border: 1.5px solid #e0e0e0;
+            border-radius: 20px; font-family: inherit; font-size: 12px;
         }
         body.dark-mode .chat-input input { background: #2a2a2a; border-color: #333; color: #e0e0e0; }
         .chat-input button {
-            width: 38px; height: 38px; border-radius: 50%; background: #12414f;
-            color: #fff; border: none; font-size: 16px; cursor: pointer;
+            width: 34px; height: 34px; border-radius: 50%; background: #12414f;
+            color: #fff; border: none; font-size: 14px; cursor: pointer;
         }
 
         .toggle-chat-btn {
@@ -100,7 +100,7 @@
         }
 
         @media (max-width: 700px) {
-            .chat-sidebar { position: fixed; right: -320px; top: 56px; bottom: 0; z-index: 40; transition: right 0.3s; }
+            .chat-sidebar { position: fixed; right: -300px; top: 50px; bottom: 0; z-index: 40; transition: right 0.3s; }
             .chat-sidebar.open { right: 0; }
             .toggle-chat-btn { display: flex; }
         }
@@ -115,24 +115,22 @@
                 <div class="viewer-count" id="viewerCount">جاري التحميل...</div>
             </div>
         </div>
-        <div>
-            <button class="toggle-chat-btn" id="toggleChatBtn" onclick="toggleChat()">
-                <i class="ph ph-chat-circle"></i>
-            </button>
-        </div>
     </div>
 
     <div class="main-area">
         <div class="chat-sidebar" id="chatSidebar">
-            <div class="chat-header"><i class="ph ph-chat-circle"></i> الدردشة</div>
+            <div class="chat-header"><i class="ph ph-chat-circle"></i> دردشة الغرفة</div>
             <div class="chat-messages" id="chatMessages"></div>
             <div class="chat-input">
-                <input type="text" id="chatInput" placeholder="اكتب رسالتك...">
+                <input type="text" id="chatInput" placeholder="اكتب رسالة...">
                 <button onclick="sendChat()"><i class="ph ph-paper-plane-right"></i></button>
             </div>
         </div>
         <div class="video-area">
-            <div id="jitsiContainer"></div>
+            <iframe id="jitsiFrame" src="" allow="camera; microphone; fullscreen; display-capture"></iframe>
+            <button class="toggle-chat-btn" id="toggleChatBtn" onclick="toggleChat()">
+                <i class="ph ph-chat-circle"></i>
+            </button>
         </div>
     </div>
 
@@ -148,68 +146,16 @@
         if (!room) window.location.href = 'live.html';
 
         const isHost = user.username === room.host || user.username === 'O5M71' || user.role === 'owner' || user.role === 'admin';
+        const displayName = user.name || user.username;
 
         document.getElementById('roomTitle').textContent = room.title;
-        document.getElementById('viewerCount').textContent = room.hostName + ' - ' + room.yearName;
+        document.getElementById('viewerCount').textContent = 'المحاضر: ' + room.hostName + ' - ' + room.yearName;
 
-        // ============ Jitsi Meet ============
-        const domain = 'meet.jit.si';
-        const options = {
-            roomName: 'academy_' + roomId,
-            width: '100%',
-            height: '100%',
-            parentNode: document.getElementById('jitsiContainer'),
-            userInfo: {
-                displayName: user.name || user.username
-            },
-            configOverrides: {
-                startWithAudioMuted: !isHost,
-                startWithVideoMuted: !isHost,
-                disableModeratorIndicator: false,
-                startScreenSharing: false,
-                enableEmailInStats: false
-            },
-            interfaceConfigOverrides: {
-                TOOLBAR_BUTTONS: [
-                    'microphone', 'camera', 'desktop', 'fullscreen',
-                    'fodeviceselection', 'hangup', 'tileview',
-                    'chat', 'raisehand'
-                ],
-                filmStripOnly: false,
-                SHOW_JITSI_WATERMARK: false,
-                SHOW_WATERMARK_FOR_GUESTS: false,
-                JITSI_WATERMARK_LINK: '',
-                DEFAULT_REMOTE_DISPLAY_NAME: 'طالب',
-                TOOLBAR_ALWAYS_VISIBLE: true,
-                DISABLE_JOIN_LEAVE_NOTIFICATIONS: false,
-                SETTINGS_SECTIONS: ['devices', 'language', 'moderator'],
-                VIDEO_LAYOUT_FIT: 'both',
-                SHOW_BRAND_WATERMARK: false
-            }
-        };
-
-        const api = new JitsiMeetExternalAPI(domain, options);
-
-        api.addListener('videoConferenceJoined', () => {
-            console.log('تم الدخول للغرفة');
-            if (isHost) {
-                api.executeCommand('toggleAudio');
-                api.executeCommand('toggleVideo');
-            }
-        });
-
-        api.addListener('participantLeft', () => {
-            updateParticipantCount();
-        });
-
-        api.addListener('participantJoined', () => {
-            updateParticipantCount();
-        });
-
-        function updateParticipantCount() {
-            const count = api.getNumberOfParticipants();
-            document.getElementById('viewerCount').textContent = count + ' مشارك في الغرفة';
-        }
+        // ============ Jitsi Meet iframe ============
+        const roomName = 'AcademyLive_' + roomId.replace(/[^a-zA-Z0-9]/g, '');
+        const jitsiUrl = `https://meet.jit.si/${roomName}#userInfo.displayName="${encodeURIComponent(displayName)}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=${!isHost}&config.startWithVideoMuted=${!isHost}`;
+        
+        document.getElementById('jitsiFrame').src = jitsiUrl;
 
         // ============ الدردشة الجانبية ============
         let chatMsgs = SyncStorage.get('liveChat_' + roomId);
@@ -218,7 +164,7 @@
             const container = document.getElementById('chatMessages');
             container.innerHTML = chatMsgs.map(m => `
                 <div class="chat-msg">
-                    <div class="chat-msg-avatar">${m.sender.charAt(0)}</div>
+                    <div class="chat-msg-avatar">${(m.sender || '?').charAt(0)}</div>
                     <div class="chat-msg-content">
                         <div class="chat-msg-sender">${m.sender}</div>
                         ${m.text}
@@ -233,10 +179,12 @@
             const text = input.value.trim();
             if (!text) return;
             chatMsgs.push({
-                sender: user.name || user.username,
+                sender: displayName,
                 text,
                 time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
             });
+            // لو كبرت الرسائل، نحتفظ بآخر 100 رسالة
+            if (chatMsgs.length > 100) chatMsgs = chatMsgs.slice(-100);
             SyncStorage.set('liveChat_' + roomId, chatMsgs);
             input.value = '';
             renderChat();
@@ -251,8 +199,10 @@
         }
 
         function endRoom() {
-            room.active = false;
-            SyncStorage.set('liveRooms', rooms);
+            if (isHost) {
+                room.active = false;
+                SyncStorage.set('liveRooms', rooms);
+            }
         }
 
         renderChat();
@@ -261,7 +211,6 @@
             renderChat();
         }, 2000);
 
-        // الخروج من الغرفة
         window.addEventListener('beforeunload', () => {
             if (isHost) {
                 room.active = false;
